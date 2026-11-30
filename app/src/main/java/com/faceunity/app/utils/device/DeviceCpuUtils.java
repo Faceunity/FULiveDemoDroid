@@ -19,7 +19,7 @@ public class DeviceCpuUtils {
         ArrayList<Long> frequencies = new ArrayList<>();
         for (File file : cpuFiles) {
             if (file.getName().startsWith("cpu")) {
-                String fileName = file.getName();
+
                 String frequency = readFrequencyFromFile(file.getAbsolutePath() + "/cpufreq/cpuinfo_max_freq");
                 if (!TextUtils.isEmpty(frequency)) {
                     frequencies.add(Long.valueOf(frequency));
@@ -30,6 +30,8 @@ public class DeviceCpuUtils {
     }
 
     private static String readFrequencyFromFile(String filePath) {
+        File file = new File(filePath);
+        if (!file.exists()) return "";
         StringBuilder sb = new StringBuilder();
         try {
             BufferedReader br = new BufferedReader(new FileReader(filePath));

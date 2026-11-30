@@ -55,6 +55,8 @@ public class PortraitSegmentSource {
         ArrayList<PropCustomBean> propBeans = new ArrayList<>();
         propBeans.add(new PropCustomBean(R.mipmap.icon_control_delete_all, null, AbstractPropCustomDataFactory.TYPE_NONE));
         propBeans.add(new PropCustomBean(R.mipmap.icon_control_add, null, AbstractPropCustomDataFactory.TYPE_ADD));
+        // 高斯模糊背景--背景虚化
+        propBeans.add(new PropCustomBean(R.mipmap.icon_segment_background_blur, "effect/segment/background_blur.bundle", FunctionEnum.PORTRAIT_SEGMENT));
         PropCustomBean customBean = buildPropCustomBean(getCachePortraitSegment());
         if (customBean != null) {
             propBeans.add(customBean);
@@ -68,6 +70,7 @@ public class PortraitSegmentSource {
         propBeans.add(new PropCustomBean(R.mipmap.icon_segment_xiandai_ztt_fu, "effect/segment/xiandai_ztt_fu.bundle", FunctionEnum.PORTRAIT_SEGMENT));
         propBeans.add(new PropCustomBean(R.mipmap.icon_segment_sea_lm_fu, "effect/segment/sea_lm_fu.bundle", FunctionEnum.PORTRAIT_SEGMENT));
         propBeans.add(new PropCustomBean(R.mipmap.icon_segment_ice_lm_fu, "effect/segment/ice_lm_fu.bundle", FunctionEnum.PORTRAIT_SEGMENT));
+
         return propBeans;
     }
 

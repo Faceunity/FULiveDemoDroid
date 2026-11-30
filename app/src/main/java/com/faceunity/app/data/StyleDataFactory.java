@@ -16,6 +16,8 @@ import com.faceunity.ui.entity.ModelAttributeData;
 import com.faceunity.ui.entity.StyleBean;
 import com.faceunity.ui.infe.AbstractStyleDataFactory;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -32,6 +34,27 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
     private FaceBeauty mDefaultFaceBeauty = StyleSource.getDefaultFaceBeauty();
     private SimpleMakeup mSimpleMakeup;
     private StyleSource.StyleData mStyleType;
+
+    @Override
+    public @NotNull HashMap<@NotNull String, @NotNull Double> getCurrentFaceShapeUIValue() {
+        return CurrentFaceShapeUIValue.currentFaceShapeValue;
+    }
+
+    @Override
+    public @NotNull String getCurrentOneHotFaceShape() {
+        return CurrentFaceShapeUIValue.currentFaceShape == null ? FaceBeautyParam.CHEEK_THINNING_INTENSITY : CurrentFaceShapeUIValue.currentFaceShape;
+    }
+
+    @Override
+    public void setCurrentOneHotFaceShape(@NotNull String faceShape) {
+        CurrentFaceShapeUIValue.currentFaceShape = faceShape;
+    }
+
+    @Override
+    public void setCurrentFaceShapeUIValue(@NotNull HashMap<@NotNull String, @NotNull Double> hashMap) {
+        CurrentFaceShapeUIValue.currentFaceShapeValue.clear();
+        CurrentFaceShapeUIValue.currentFaceShapeValue.putAll(hashMap);
+    }
 
     public interface StyleListener {
         /**
@@ -167,12 +190,20 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
             value = mFaceBeauty.getSharpenIntensity();
         else if (FaceBeautyParam.CHEEK_THINNING_INTENSITY.equals(key))
             value = mFaceBeauty.getCheekThinningIntensity();
+        else if (FaceBeautyParam.CHEEK_LIP_POUT.equals(key))
+            value = mFaceBeauty.getLipPoutIntensity();
         else if (FaceBeautyParam.CHEEK_V_INTENSITY.equals(key))
             value = mFaceBeauty.getCheekVIntensity();
+        else if (FaceBeautyParam.CHEEK_V_EYE_TAIL_INTENSITY.equals(key))
+            value = mFaceBeauty.getCheekVEyeTailIntensity();
+        else if (FaceBeautyParam.CHEEK_V_CHIN_INTENSITY.equals(key))
+            value = mFaceBeauty.getCheekVChinIntensity();
         else if (FaceBeautyParam.CHEEK_LONG_INTENSITY.equals(key))
             value = mFaceBeauty.getCheekLongIntensity();
         else if (FaceBeautyParam.CHEEK_CIRCLE_INTENSITY.equals(key))
             value = mFaceBeauty.getCheekCircleIntensity();
+        else if (FaceBeautyParam.CHEEK_FACE_OVAL_INTENSITY.equals(key))
+            value = mFaceBeauty.getCheekOvalIntensity();
         else if (FaceBeautyParam.CHEEK_NARROW_INTENSITY.equals(key))
             value = mFaceBeauty.getCheekNarrowIntensity();
         else if (FaceBeautyParam.CHEEK_SHORT_INTENSITY.equals(key))
@@ -183,6 +214,10 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
             value = mFaceBeauty.getCheekBonesIntensity();
         else if (FaceBeautyParam.INTENSITY_LOW_JAW_INTENSITY.equals(key))
             value = mFaceBeauty.getLowerJawIntensity();
+        else if (FaceBeautyParam.INTENSITY_FACE_LIFT_INTENSITY.equals(key))
+            value = mFaceBeauty.getFaceLiftIntensity();
+        else if (FaceBeautyParam.INTENSITY_SMALL_HEAD_INTENSITY.equals(key))
+            value = mFaceBeauty.getSmallHeadIntensity();
         else if (FaceBeautyParam.EYE_ENLARGING_INTENSITY.equals(key))
             value = mFaceBeauty.getEyeEnlargingIntensity();
         else if (FaceBeautyParam.EYE_CIRCLE_INTENSITY.equals(key))
@@ -205,6 +240,16 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
             value = mFaceBeauty.getChinIntensity();
         else if (FaceBeautyParam.EYE_PUPIL_INTENSITY.equals(key))
             value = mFaceBeauty.getEyePupilIntensity();
+        else if (FaceBeautyParam.CHEEK_NOSE_INTENSITY.equals(key))
+            value = mFaceBeauty.getNoseTipsIntensity();
+        else if (FaceBeautyParam.CHEEK_NOSE_BRIDGE_INTENSITY.equals(key))
+            value = mFaceBeauty.getNoseBridgeIntensity();
+        else if (FaceBeautyParam.EYE_OUTTER_INTENSITY.equals(key))
+            value = mFaceBeauty.getEyeOutterIntensity();
+        else if (FaceBeautyParam.MOUTH_WIDTH_INTENSITY.equals(key))
+            value = mFaceBeauty.getMouthWidthIntensity();
+        else if (FaceBeautyParam.NOSE_ALAR_INTENSITY.equals(key))
+            value = mFaceBeauty.getNoseAlarIntensity();
         else if (FaceBeautyParam.FOREHEAD_INTENSITY.equals(key))
             value = mFaceBeauty.getForHeadIntensity();
         else if (FaceBeautyParam.NOSE_INTENSITY.equals(key))
@@ -264,12 +309,20 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
             mFaceBeauty.setSharpenIntensity(value);
         else if (FaceBeautyParam.CHEEK_THINNING_INTENSITY.equals(key))
             mFaceBeauty.setCheekThinningIntensity(value);
+        else if (FaceBeautyParam.CHEEK_LIP_POUT.equals(key))
+            mFaceBeauty.setLipPoutIntensity(value);
         else if (FaceBeautyParam.CHEEK_V_INTENSITY.equals(key))
             mFaceBeauty.setCheekVIntensity(value);
+        else if (FaceBeautyParam.CHEEK_V_EYE_TAIL_INTENSITY.equals(key))
+            mFaceBeauty.setCheekVEyeTailIntensity(value);
+        else if (FaceBeautyParam.CHEEK_V_CHIN_INTENSITY.equals(key))
+            mFaceBeauty.setCheekVChinIntensity(value);
         else if (FaceBeautyParam.CHEEK_LONG_INTENSITY.equals(key))
             mFaceBeauty.setCheekLongIntensity(value);
         else if (FaceBeautyParam.CHEEK_CIRCLE_INTENSITY.equals(key))
             mFaceBeauty.setCheekCircleIntensity(value);
+        else if (FaceBeautyParam.CHEEK_FACE_OVAL_INTENSITY.equals(key))
+            mFaceBeauty.setCheekOvalIntensity(value);
         else if (FaceBeautyParam.CHEEK_NARROW_INTENSITY.equals(key))
             mFaceBeauty.setCheekNarrowIntensity(value);
         else if (FaceBeautyParam.CHEEK_SHORT_INTENSITY.equals(key))
@@ -280,6 +333,10 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
             mFaceBeauty.setCheekBonesIntensity(value);
         else if (FaceBeautyParam.INTENSITY_LOW_JAW_INTENSITY.equals(key))
             mFaceBeauty.setLowerJawIntensity(value);
+        else if (FaceBeautyParam.INTENSITY_FACE_LIFT_INTENSITY.equals(key))
+            mFaceBeauty.setFaceLiftIntensity(value);
+        else if (FaceBeautyParam.INTENSITY_SMALL_HEAD_INTENSITY.equals(key))
+            mFaceBeauty.setSmallHeadIntensity(value);
         else if (FaceBeautyParam.EYE_ENLARGING_INTENSITY.equals(key))
             mFaceBeauty.setEyeEnlargingIntensity(value);
         else if (FaceBeautyParam.EYE_CIRCLE_INTENSITY.equals(key))
@@ -302,6 +359,16 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
             mFaceBeauty.setChinIntensity(value);
         else if (FaceBeautyParam.EYE_PUPIL_INTENSITY.equals(key))
             mFaceBeauty.setEyePupilIntensity(value);
+        else if (FaceBeautyParam.CHEEK_NOSE_INTENSITY.equals(key))
+            mFaceBeauty.setNoseTipsIntensity(value);
+        else if (FaceBeautyParam.CHEEK_NOSE_BRIDGE_INTENSITY.equals(key))
+            mFaceBeauty.setNoseBridgeIntensity(value);
+        else if (FaceBeautyParam.EYE_OUTTER_INTENSITY.equals(key))
+            mFaceBeauty.setEyeOutterIntensity(value);
+        else if (FaceBeautyParam.MOUTH_WIDTH_INTENSITY.equals(key))
+            mFaceBeauty.setMouthWidthIntensity(value);
+        else if (FaceBeautyParam.NOSE_ALAR_INTENSITY.equals(key))
+            mFaceBeauty.setNoseAlarIntensity(value);
         else if (FaceBeautyParam.FOREHEAD_INTENSITY.equals(key))
             mFaceBeauty.setForHeadIntensity(value);
         else if (FaceBeautyParam.NOSE_INTENSITY.equals(key))
@@ -414,6 +481,17 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
     }
 
     /**
+     * 获取美型参数列表
+     *
+     * @return
+     */
+    @NonNull
+    @Override
+    public ArrayList<FaceBeautyBean> getShapeBeautySubItem() {
+        return StyleSource.buildFaceShapeSubItemParams();
+    }
+
+    /**
      * 获取美肤、美型扩展参数
      *
      * @return
@@ -517,5 +595,15 @@ public class StyleDataFactory extends AbstractStyleDataFactory {
      */
     public void styleTypeIndex() {
         currentStyleIndex = StyleSource.styleTypeIndex();
+    }
+
+    /**
+     * 用于记录当前脸型的UI值 -> 用于用户下次点入的时候恢复
+     */
+    static class CurrentFaceShapeUIValue {
+        /* 当前生效的脸型 */
+        public static String currentFaceShape = FaceBeautyParam.CHEEK_THINNING_INTENSITY;
+        /* 当前脸型的UI值 */
+        public static HashMap<String, Double> currentFaceShapeValue = new HashMap<>();
     }
 }

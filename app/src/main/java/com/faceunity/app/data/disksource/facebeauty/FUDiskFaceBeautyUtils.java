@@ -57,6 +57,8 @@ public class FUDiskFaceBeautyUtils {
             fuDiskFaceBeautyData.cheekThinningIntensity = faceBeauty.getCheekThinningIntensity();
             /* V脸程度 */
             fuDiskFaceBeautyData.cheekVIntensity = faceBeauty.getCheekVIntensity();
+            /* 眼尾提升 */
+            fuDiskFaceBeautyData.cheekVEyeTailIntensity = faceBeauty.getCheekVEyeTailIntensity();
             /* 窄脸程度 */
             fuDiskFaceBeautyData.cheekNarrowIntensity = faceBeauty.getCheekNarrowIntensity();
             /* 短脸程度 */
@@ -67,7 +69,7 @@ public class FUDiskFaceBeautyUtils {
             fuDiskFaceBeautyData.cheekBonesIntensity = faceBeauty.getCheekBonesIntensity();
             /* 瘦下颌骨 */
             fuDiskFaceBeautyData.lowerJawIntensity = faceBeauty.getLowerJawIntensity();
-            /* 面部提拉 */
+            /* 提拉 */
             fuDiskFaceBeautyData.faceLiftIntensity = faceBeauty.getFaceLiftIntensity();
             /* 小头 */
             fuDiskFaceBeautyData.smallHeadIntensity = faceBeauty.getSmallHeadIntensity();
@@ -183,6 +185,9 @@ public class FUDiskFaceBeautyUtils {
             /* V脸程度 */
             if (fuDiskFaceBeautyData.cheekVIntensity != faceBeauty.getCheekVIntensity())
                 faceBeauty.setCheekVIntensity(fuDiskFaceBeautyData.cheekVIntensity);
+            /* V脸程度 */
+            if (fuDiskFaceBeautyData.cheekVEyeTailIntensity != faceBeauty.getCheekVEyeTailIntensity())
+                faceBeauty.setCheekVEyeTailIntensity(fuDiskFaceBeautyData.cheekVEyeTailIntensity);
             /* 窄脸程度 */
             /* V脸程度 */
             if (fuDiskFaceBeautyData.cheekNarrowIntensity != faceBeauty.getCheekNarrowIntensity())
@@ -199,7 +204,7 @@ public class FUDiskFaceBeautyUtils {
             /* 瘦下颌骨 */
             if (fuDiskFaceBeautyData.lowerJawIntensity != faceBeauty.getLowerJawIntensity())
                 faceBeauty.setLowerJawIntensity(fuDiskFaceBeautyData.lowerJawIntensity);
-            /* 面部提拉 */
+            /* 提拉 */
             if (fuDiskFaceBeautyData.faceLiftIntensity != faceBeauty.getFaceLiftIntensity())
                 faceBeauty.setFaceLiftIntensity(fuDiskFaceBeautyData.faceLiftIntensity);
             /* 小头 */

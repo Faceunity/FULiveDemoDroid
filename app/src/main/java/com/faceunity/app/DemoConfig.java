@@ -71,7 +71,6 @@ public class DemoConfig {
     public static String BUNDLE_LANDMARKS = "effect" + File.separator + "landmarks.bundle";
 
     //设备等级默认为中级
-
     public static int DEVICE_LEVEL = FuDeviceUtils.DEVICE_LEVEL_TWO;
 
     //功能对应的机型黑名单

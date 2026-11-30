@@ -54,6 +54,7 @@ import com.faceunity.core.media.video.VideoRecordHelper;
 import com.faceunity.core.model.facebeauty.FaceBeautyBlurTypeEnum;
 import com.faceunity.core.renderer.CameraRenderer;
 import com.faceunity.core.utils.CameraUtils;
+import com.faceunity.core.utils.FULogger;
 import com.faceunity.core.utils.GlUtil;
 import com.faceunity.ui.button.RecordBtn;
 import com.faceunity.ui.dialog.ToastHelper;
@@ -356,7 +357,9 @@ public abstract class BaseFaceUnityActivity extends BaseActivity implements View
      * @param renderTime
      */
     protected void onBenchmarkFPSChanged(int width, int height, double fps, double renderTime) {
-        mDebugView.setText(String.format(getString(R.string.fu_base_debug), width, height, (int) fps, (int) renderTime));
+        String debugText = String.format(getString(R.string.fu_base_debug), width, height, (int) fps, (int) renderTime);
+        mDebugView.setText(debugText);
+        FULogger.d("debugView", debugText);
     }
 
 

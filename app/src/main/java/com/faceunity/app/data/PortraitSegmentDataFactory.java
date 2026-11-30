@@ -136,6 +136,11 @@ public class PortraitSegmentDataFactory extends AbstractPropCustomDataFactory {
                 PortraitSegment portraitSegment = new PortraitSegment(new FUBundleData(bean.getPath()));
                 mFURenderKit.getPropContainer().replaceProp(currentProp, portraitSegment);
                 currentProp = portraitSegment;
+//                if (currentProp.getControlBundle().getName().contains("background")) {// todo 高斯模糊参数
+//                    currentProp.setParam(PropParam.BLUR_SIGMA, 20);
+//                } else {
+//                    currentProp.setParam(PropParam.BLUR_SIGMA, 8);
+//                }
             default:
                 break;
         }

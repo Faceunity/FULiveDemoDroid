@@ -44,6 +44,8 @@ public class FUDiskFaceBeautyData implements Serializable {
     public double cheekThinningIntensity = 0.0;
     /* V脸程度 */
     public double cheekVIntensity = 0.0;
+    /* 眼尾提升 */
+    public double cheekVEyeTailIntensity = 0.0;
     /* 窄脸程度 */
     public double cheekNarrowIntensity = 0.0;
     /* 短脸程度 */
@@ -54,7 +56,7 @@ public class FUDiskFaceBeautyData implements Serializable {
     public double cheekBonesIntensity = 0.0;
     /* 瘦下颌骨 */
     public double lowerJawIntensity = 0.0;
-    /* 面部提拉 */
+    /* 提拉 */
     public double faceLiftIntensity = 0.0;
     /* 小头 */
     public double smallHeadIntensity = 0.0;

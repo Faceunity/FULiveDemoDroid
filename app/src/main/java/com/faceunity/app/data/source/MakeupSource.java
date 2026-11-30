@@ -155,6 +155,7 @@ public class MakeupSource {
         map.put(MakeupParam.HIGHLIGHT_INTENSITY, 0.0);
         map.put(MakeupParam.SHADOW_INTENSITY, 0.0);
         map.put(MakeupParam.WOCAN_INTENSITY, 0.0);
+        map.put(MakeupParam.DOUBLE_EYELID_INTENSITY, 0.0);
         LinkedHashMap<String, Object> jsonParam = FileUtils.INSTANCE.loadParamsFromLocal(DemoApplication.mApplication, jsonPath);
         for (Map.Entry<String, Object> entry : jsonParam.entrySet()) {
             if (entry.getKey().startsWith("tex_")) {
@@ -202,6 +203,7 @@ public class MakeupSource {
             put(MakeupParam.HIGHLIGHT_INTENSITY, (makeup, value) -> makeup.setHeightLightIntensity((double) value));
             put(MakeupParam.SHADOW_INTENSITY, (makeup, value) -> makeup.setShadowIntensity((double) value));
             put(MakeupParam.WOCAN_INTENSITY, (makeup, value) -> makeup.setWocanIntensity((double) value));
+            put(MakeupParam.DOUBLE_EYELID_INTENSITY, (makeup, value) -> makeup.setDoubleEyelidIntensity((double) value));
             /*子项妆容贴图*/
             put(MakeupParam.TEX_LIP, (makeup, value) -> makeup.setLipBundle(((String) value).endsWith(".bundle") ? new FUBundleData((String) value) : null));
             put(MakeupParam.TEX_EYE_BROW, (makeup, value) -> makeup.setEyeBrowBundle(((String) value).endsWith(".bundle") ? new FUBundleData((String) value) : null));
@@ -218,6 +220,7 @@ public class MakeupSource {
             put(MakeupParam.TEX_HIGH_LIGHT, (makeup, value) -> makeup.setHighLightBundle(((String) value).endsWith(".bundle") ? new FUBundleData((String) value) : null));
             put(MakeupParam.TEX_SHADOW, (makeup, value) -> makeup.setShadowBundle(((String) value).endsWith(".bundle") ? new FUBundleData((String) value) : null));
             put(MakeupParam.TEX_WOCAN, (makeup, value) -> makeup.setWocanBundle(((String) value).endsWith(".bundle") ? new FUBundleData((String) value) : null));
+            put(MakeupParam.TEX_DOUBLE_EYELID, (makeup, value) -> makeup.setDoubleEyelidBundle(((String) value).endsWith(".bundle") ? new FUBundleData((String) value) : null));
             /*子项妆容颜色*/
             put(MakeupParam.MAKEUP_LIP_COLOR, (makeup, value) -> makeup.setLipColor(buildFUColorRGBData(value)));
             put(MakeupParam.MAKEUP_LIP_COLOR_V2, (makeup, value) -> makeup.setLipColorV2(buildFUColorRGBData(value)));
@@ -236,6 +239,7 @@ public class MakeupSource {
             put(MakeupParam.MAKEUP_EYE_SHADOW_COLOR3, (makeup, value) -> makeup.setEyeShadowColor3(buildFUColorRGBData(value)));
             put(MakeupParam.MAKEUP_EYE_SHADOW_COLOR4, (makeup, value) -> makeup.setEyeShadowColor4(buildFUColorRGBData(value)));
             put(MakeupParam.MAKEUP_WOCAN_COLOR, (makeup, value) -> makeup.setWocanColor(buildFUColorRGBData(value)));
+            put(MakeupParam.MAKEUP_DOUBLE_EYELID_COLOR, (makeup, value) -> makeup.setDoubleEyelidColor(buildFUColorRGBData(value)));
             /* 图层混合模式 */
             put(MakeupParam.BLEND_TEX_EYE_SHADOW, (makeup, value) -> makeup.setEyeShadowTexBlend((int) value));
             put(MakeupParam.BLEND_TEX_EYE_SHADOW2, (makeup, value) -> makeup.setEyeShadowTexBlend2((int) value));
@@ -291,6 +295,8 @@ public class MakeupSource {
     public static String FACE_MAKEUP_TYPE_EYE_PUPIL = "EYE_PUPIL";
     /* 卧蚕 */
     public static String FACE_MAKEUP_TYPE_WOCAN = "WOCAN";
+    /* 双眼皮 */
+    public static String FACE_MAKEUP_TYPE_DOUBLE_EYELID = "DOUBLE_EYELID";
 
     /**
      * 构造美妆子项类别
@@ -302,6 +308,7 @@ public class MakeupSource {
         classes.add(new MakeupCustomClassBean(R.string.makeup_radio_blusher, FACE_MAKEUP_TYPE_BLUSHER));
         classes.add(new MakeupCustomClassBean(R.string.makeup_radio_eyebrow, FACE_MAKEUP_TYPE_EYE_BROW));
         classes.add(new MakeupCustomClassBean(R.string.makeup_radio_eye_shadow, FACE_MAKEUP_TYPE_EYE_SHADOW));
+        classes.add(new MakeupCustomClassBean(R.string.makeup_radio_contact_double_eyelid, FACE_MAKEUP_TYPE_DOUBLE_EYELID));
         classes.add(new MakeupCustomClassBean(R.string.makeup_radio_eye_liner, FACE_MAKEUP_TYPE_EYE_LINER));
         classes.add(new MakeupCustomClassBean(R.string.makeup_radio_eyelash, FACE_MAKEUP_TYPE_EYE_LASH));
         classes.add(new MakeupCustomClassBean(R.string.makeup_radio_contact_wocan, FACE_MAKEUP_TYPE_WOCAN));
@@ -410,6 +417,18 @@ public class MakeupSource {
                 add(new MakeupCustomBean(R.string.makeup_radio_contact_wocan3, getDrawable(R.mipmap.icon_makeup_wocan_03)));
                 add(new MakeupCustomBean(R.string.makeup_radio_contact_wocan4, getDrawable(R.mipmap.icon_makeup_wocan_04)));
                 add(new MakeupCustomBean(R.string.makeup_radio_contact_wocan5, getDrawable(R.mipmap.icon_makeup_wocan_05)));
+            }
+        });
+
+        /* 双眼皮 */
+        mCustomItems.put(FACE_MAKEUP_TYPE_DOUBLE_EYELID, new ArrayList<MakeupCustomBean>() {
+            {
+                add(new MakeupCustomBean(R.string.makeup_radio_remove, getDrawable(R.mipmap.icon_control_none)));
+                add(new MakeupCustomBean(R.string.makeup_radio_contact_double_eyelid1, getDrawable(R.mipmap.icon_makeup_eyelid_01)));
+                add(new MakeupCustomBean(R.string.makeup_radio_contact_double_eyelid2, getDrawable(R.mipmap.icon_makeup_eyelid_02)));
+                add(new MakeupCustomBean(R.string.makeup_radio_contact_double_eyelid3, getDrawable(R.mipmap.icon_makeup_eyelid_03)));
+                add(new MakeupCustomBean(R.string.makeup_radio_contact_double_eyelid4, getDrawable(R.mipmap.icon_makeup_eyelid_04)));
+//                add(new MakeupCustomBean(R.string.makeup_radio_contact_double_eyelid5, getDrawable(R.mipmap.icon_makeup_wocan_05)));
             }
         });
 
