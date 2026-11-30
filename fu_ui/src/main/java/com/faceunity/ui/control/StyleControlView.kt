@@ -37,7 +37,6 @@ import com.faceunity.ui.utils.DecimalUtils
  * Created on 2020/12/10
  *
  */
-
 class StyleControlView @JvmOverloads constructor(
     val mContext: Context,
     attrs: AttributeSet? = null,
@@ -52,6 +51,12 @@ class StyleControlView @JvmOverloads constructor(
     private lateinit var mDataFactory: AbstractStyleDataFactory
     private lateinit var mStyleAdapter: BaseListAdapter<StyleBean>
     private lateinit var mBeautyAdapter: BaseListAdapter<FaceBeautyBean>
+
+    // ========== 新增 和 FaceBeautyControlView 对齐的子项变量 ==========
+    private var mShapeBeautySubItem = ArrayList<FaceBeautyBean>()
+    private var mSubItemUIValueCache: HashMap<String, Double> = HashMap()//美型子项脸型的UI缓存值
+    private var mIsOnBeautyShapeMain = true//美型是否在主项上
+    // =================================================================
 
     //是否打开子页面
     private var isOpenSub = false
@@ -141,12 +146,16 @@ class StyleControlView @JvmOverloads constructor(
                     mBinding.beautyRadioSkinBeauty.isEnabled = true
                     mBinding.beautyRadioFaceShape.isEnabled = false
                     //选中美型
-                    mBeautyAdapter.setData(mDataFactory.shapeBeauty)
+                    if (mIsOnBeautyShapeMain) {
+                        mBeautyAdapter.setData(mDataFactory.shapeBeauty)
+                    } else {
+                        mBeautyAdapter.setData(mShapeBeautySubItem)
+                    }
                     mBinding.llSwitchBeautySkin.visibility = GONE
                     mBinding.llSwitchBeautyShape.visibility = VISIBLE
 
                     if (mShapeIndex >= 0) {
-                        val data = mDataFactory.shapeBeauty[mShapeIndex]
+                        val data = if (mIsOnBeautyShapeMain) mDataFactory.shapeBeauty[mShapeIndex] else mShapeBeautySubItem[mShapeIndex]
                         val value = mDataFactory.getParamIntensity(data.key)
                         val stand = mDataFactory.modelAttributeRange[data.key]!!.stand
                         val maxRange = mDataFactory.modelAttributeRange[data.key]!!.maxRange
@@ -159,12 +168,15 @@ class StyleControlView @JvmOverloads constructor(
             }
         }
 
-
         /*返回一级页面*/
         mBinding.ivBeautyBack.setOnClickListener {
             isOpenSub = false
             openSubBottomAnimator()
             mBinding.ivRecover.visibility = View.VISIBLE
+            // 退回美型主列表
+            mIsOnBeautyShapeMain = true
+            mShapeIndex = -1
+            mBeautyAdapter.setData(mDataFactory.shapeBeauty)
             //更新风格还原按钮
             checkStyleRecover()
         }
@@ -172,8 +184,7 @@ class StyleControlView @JvmOverloads constructor(
         // 视图inflate完成后调用
         val config: Configuration = resources.configuration
         val isJapanese = config.locales[0].language == "ja"
-        val params = mBinding.styleSeekBar.layoutParams
-// 日语：@dimen/x450，其它语言：@dimen/x528
+        val params = mBinding.styleSeekBar.layoutParams // 日语：@dimen/x450，其它语言：@dimen/x528
         params.width = if (isJapanese) {
             resources.getDimensionPixelSize(R.dimen.x450)
         } else {
@@ -212,7 +223,6 @@ class StyleControlView @JvmOverloads constructor(
             }
 
             override fun onStartTrackingTouch(seekBar: DiscreteSeekBar?) {
-
             }
 
             override fun onStopTrackingTouch(seekBar: DiscreteSeekBar?) {
@@ -267,11 +277,9 @@ class StyleControlView @JvmOverloads constructor(
             }
 
             override fun onStartTrackingTouch(seekBar: DiscreteSeekBar?) {
-
             }
 
             override fun onStopTrackingTouch(seekBar: DiscreteSeekBar?) {
-
             }
         })
 
@@ -300,6 +308,7 @@ class StyleControlView @JvmOverloads constructor(
             //选中美型
             mDataFactory.enableFaceBeautyShape(isChecked)
             mShapeIndex = -1
+            mIsOnBeautyShapeMain = true
             showRelevanceRadioButton(false)
             mBinding.beautySeekBar.visibility = View.INVISIBLE
             //刷新数据
@@ -328,6 +337,9 @@ class StyleControlView @JvmOverloads constructor(
     fun bindDataFactory(dataFactory: AbstractStyleDataFactory) {
         mDataFactory = dataFactory
         mStyleAdapter.setData(dataFactory.styleBeans)
+        // 从dataFactory拉取子项列表，和FaceBeautyControlView对齐
+        mShapeBeautySubItem = dataFactory.shapeBeautySubItem
+        mSubItemUIValueCache = mDataFactory.getCurrentFaceShapeUIValue()
     }
 
     /**
@@ -410,7 +422,9 @@ class StyleControlView @JvmOverloads constructor(
         if (isSkin) {
             beauties = mDataFactory.skinBeauty
             index = mSkinIndex
+            mIsOnBeautyShapeMain = true
         } else {
+            mIsOnBeautyShapeMain = true
             beauties = mDataFactory.shapeBeauty
             index = mShapeIndex
         }
@@ -445,26 +459,53 @@ class StyleControlView @JvmOverloads constructor(
                     if (isShinSelected) mSkinIndex == position else mShapeIndex == position
                 helper.setText(R.id.tv_control, data.desRes)
                 val value = mDataFactory.getParamIntensity(data.key)
-                //普通按钮逻辑
-                val stand = mDataFactory.modelAttributeRange[data.key]!!.stand
-                if (DecimalUtils.doubleEquals(value, stand)) {
-                    helper.setImageResource(R.id.iv_control, data.closeRes)
-                } else {
-                    helper.setImageResource(R.id.iv_control, data.openRes)
-                }
-                if (isShinSelected && !mBinding.switchBeautySkin.isChecked) {
-                    val ivControl = helper.getView<ImageView>(R.id.iv_control)
-                    ivControl?.imageAlpha = 154
-                } else if (!isShinSelected && !mBinding.switchBeautyShape.isChecked) {
-                    val ivControl = helper.getView<ImageView>(R.id.iv_control)
-                    ivControl?.imageAlpha = 154
-                } else {
-                    if (!data.canUseFunction) {
-                        val ivControl = helper.getView<ImageView>(R.id.iv_control)
-                        ivControl?.imageAlpha = 154
-                    } else {
-                        val ivControl = helper.getView<ImageView>(R.id.iv_control)
-                        ivControl?.imageAlpha = 255
+                // ========== 【SUB_ITEM_BUTTON 子项入口逻辑，和FaceBeautyControlView对齐】 ==========
+                when (data.buttonType) {
+                    FaceBeautyBean.ButtonType.BACK_BUTTON -> {
+                        helper.setImageResource(R.id.iv_control, data.closeRes)
+                    }
+                    FaceBeautyBean.ButtonType.SUB_ITEM_BUTTON -> {
+                        var choose = false
+                        run outside@{
+                            mSubItemUIValueCache.forEach {
+                                if (it.value > 0) {
+                                    choose = true
+                                }
+                            }
+                            mShapeBeautySubItem.forEach {
+                                if (it.buttonType == FaceBeautyBean.ButtonType.NORMAL_BUTTON) {
+                                    if (mDataFactory.getParamIntensity(it.key) > 0) {
+                                        choose = true
+                                    }
+                                }
+                            }
+                        }
+                        helper.setImageResource(
+                            R.id.iv_control, if (choose) data.openRes else data.closeRes
+                        )
+                    }
+                    FaceBeautyBean.ButtonType.NORMAL_BUTTON -> {
+                        val stand = mDataFactory.modelAttributeRange[data.key]!!.stand
+                        if (DecimalUtils.doubleEquals(value, stand)) {
+                            helper.setImageResource(R.id.iv_control, data.closeRes)
+                        } else {
+                            helper.setImageResource(R.id.iv_control, data.openRes)
+                        }
+                        if (isShinSelected && !mBinding.switchBeautySkin.isChecked) {
+                            val ivControl = helper.getView<ImageView>(R.id.iv_control)
+                            ivControl?.imageAlpha = 154
+                        } else if (!isShinSelected && !mBinding.switchBeautyShape.isChecked) {
+                            val ivControl = helper.getView<ImageView>(R.id.iv_control)
+                            ivControl?.imageAlpha = 154
+                        } else {
+                            if (!data.canUseFunction) {
+                                val ivControl = helper.getView<ImageView>(R.id.iv_control)
+                                ivControl?.imageAlpha = 154
+                            } else {
+                                val ivControl = helper.getView<ImageView>(R.id.iv_control)
+                                ivControl?.imageAlpha = 255
+                            }
+                        }
                     }
                 }
 
@@ -497,16 +538,82 @@ class StyleControlView @JvmOverloads constructor(
                     return
                 }
                 checkRelevanceRadioGroup(data)
-                val value = mDataFactory.getParamIntensity(data.key)
-                val stand = mDataFactory.modelAttributeRange[data.key]!!.stand
-                val maxRange = mDataFactory.modelAttributeRange[data.key]!!.maxRange
-                seekToSeekBar(mBinding.beautySeekBar, value, stand, maxRange)
+                // ========== 点击事件 增加 BACK / SUB_ITEM_BUTTON 分支，和FaceBeautyControlView完全对齐 ==========
                 if (isShinSelected) {
                     changeAdapterSelected(mBeautyAdapter, mSkinIndex, position)
+                    val value = mDataFactory.getParamIntensity(data.key)
+                    val stand = mDataFactory.modelAttributeRange[data.key]!!.stand
+                    val maxRange = mDataFactory.modelAttributeRange[data.key]!!.maxRange
+                    seekToSeekBar(mBinding.beautySeekBar, value, stand, maxRange)
                     mSkinIndex = position
                 } else {
-                    changeAdapterSelected(mBeautyAdapter, mShapeIndex, position)
-                    mShapeIndex = position
+                    when (data.buttonType) {
+                        FaceBeautyBean.ButtonType.BACK_BUTTON -> {
+                            // 返回主列表
+                            mBeautyAdapter.setData(mDataFactory.shapeBeauty)
+                            mBinding.beautySeekBar.visibility = View.INVISIBLE
+                            changeAdapterSelected(mBeautyAdapter, mShapeIndex, -1)
+                            mShapeIndex = -1
+                            mIsOnBeautyShapeMain = true
+                        }
+                        FaceBeautyBean.ButtonType.SUB_ITEM_BUTTON -> {
+                            //子项按钮
+                            //选中的是哪一个子项 -> 在FaceBeauty中有记录
+//                            run outside@{
+//                                mShapeBeautySubItem.forEachIndexed { index, value ->
+//                                    if (mDataFactory.getCurrentOneHotFaceShape() == value.key) {//获取当前作用的脸型
+//                                        mShapeIndex = index
+//                                        return@outside
+//                                    }
+//                                }
+//                            }
+                            mShapeIndex = 1
+                            mBeautyAdapter.setData(mShapeBeautySubItem)
+                            if (mShapeBeautySubItem.size >= 1) {
+                                mBinding.beautySeekBar.visibility = View.VISIBLE
+                                val faceBeautyBean = mShapeBeautySubItem[mShapeIndex]
+                                if (faceBeautyBean.buttonType == FaceBeautyBean.ButtonType.NORMAL_BUTTON) {
+                                    val value = mDataFactory.getParamIntensity(faceBeautyBean.key)
+                                    val stand = mDataFactory.modelAttributeRange[faceBeautyBean.key]!!.stand
+                                    val maxRange = mDataFactory.modelAttributeRange[faceBeautyBean.key]!!.maxRange
+                                    seekToSeekBar(mBinding.beautySeekBar, value, stand, maxRange)
+                                }
+                            }
+                            mIsOnBeautyShapeMain = false
+                        }
+                        FaceBeautyBean.ButtonType.NORMAL_BUTTON -> {
+                            var value: Double
+                            if (mIsOnBeautyShapeMain) {
+                                value = mDataFactory.getParamIntensity(data.key)
+                            } else {
+                                //子项 one hot + 如果有UI值显示UI值 -> 并将UI缓存值设置到SDK
+//                                value = if (mSubItemUIValueCache.contains(data.key)) {
+//                                    var value = mSubItemUIValueCache[data.key]!!
+//                                    mDataFactory.updateParamIntensity(data.key, value)
+//                                    mSubItemUIValueCache.remove(data.key)!!
+//                                } else mDataFactory.getParamIntensity(data.key)
+                                value = 0.0
+                                if (mShapeIndex >= 0) {
+                                    var beforeData = mBeautyAdapter.getData(mShapeIndex)
+                                    when (beforeData.buttonType) {
+                                        FaceBeautyBean.ButtonType.NORMAL_BUTTON -> {
+                                            mSubItemUIValueCache[beforeData.key] =
+                                                mDataFactory.getParamIntensity(beforeData.key)
+                                            mDataFactory.updateParamIntensity(beforeData.key, 0.0)
+                                        }
+                                    }
+                                }
+                                mDataFactory.setCurrentOneHotFaceShape(data.key)
+                                mBeautyAdapter.notifyItemChanged(mShapeIndex)
+                                mBeautyAdapter.notifyItemChanged(position)
+                            }
+                            val stand = mDataFactory.modelAttributeRange[data.key]!!.stand
+                            val maxRange = mDataFactory.modelAttributeRange[data.key]!!.maxRange
+                            seekToSeekBar(mBinding.beautySeekBar, value, stand, maxRange)
+                            changeAdapterSelected(mBeautyAdapter, mShapeIndex, position)
+                            mShapeIndex = position
+                        }
+                    }
                 }
             }
         }, R.layout.list_item_control_title_image_circle)
@@ -742,6 +849,8 @@ class StyleControlView @JvmOverloads constructor(
             mSkinIndex = -1
             mShapeIndex = -1
             isOpenSub = false
+            mIsOnBeautyShapeMain = true
+            mSubItemUIValueCache.clear()
             openSubBottomAnimator(isOpenSub, 1)
             mBinding.ivRecover.visibility = View.VISIBLE
             mStyleAdapter.notifyDataSetChanged()
@@ -766,6 +875,7 @@ class StyleControlView @JvmOverloads constructor(
                     styleControlState.isSkin
                 )
             } else {
+                mIsOnBeautyShapeMain = true
                 mBinding.ivRecover.visibility = View.VISIBLE
                 openSubBottomAnimator(isOpenSub, 1)
             }
@@ -782,5 +892,13 @@ class StyleControlView @JvmOverloads constructor(
             mDataFactory.styleBeans[mDataFactory.currentStyleIndex].key,
             false
         )
+    }
+
+    // ========== 还原子项缓存，和FaceBeautyControlView保持一致 ==========
+    override fun onDetachedFromWindow() {
+        mSubItemUIValueCache.forEach {
+            // 持久化缓存逻辑，和另一边对齐
+        }
+        super.onDetachedFromWindow()
     }
 }

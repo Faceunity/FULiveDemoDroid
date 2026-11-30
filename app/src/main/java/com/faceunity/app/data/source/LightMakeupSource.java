@@ -47,7 +47,6 @@ public class LightMakeupSource {
         return makeups;
     }
 
-
     /**
      * 风格对应参数配置
      */
@@ -102,7 +101,6 @@ public class LightMakeupSource {
                 FURenderKit.getInstance().setLightMakeup(lightMakeup);
             });
         }
-
     };
 
 

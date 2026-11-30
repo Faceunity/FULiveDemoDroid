@@ -114,6 +114,8 @@ public class BodyBeautyDataFactory extends AbstractBodyBeautyDataFactory {
             put(BodyBeautyParam.LEG_SLIM_INTENSITY, value -> getCurrentBodyBeautyModel().setLegSlimIntensity(value));
             put(BodyBeautyParam.BREAST_INTENSITY, value -> getCurrentBodyBeautyModel().setBreastIntensity(value));
             put(BodyBeautyParam.SWAN_INTENSITY, value -> getCurrentBodyBeautyModel().setSwanIntensity(value));
+            put(BodyBeautyParam.SLIM_ARM_INTENSITY, value -> getCurrentBodyBeautyModel().setSlimArmIntensity(value));
+            put(BodyBeautyParam.RIGHT_ANGLE_SHOULDER_INTENSITY, value -> getCurrentBodyBeautyModel().setRightAngleIntensity(value));
         }
     };
 
@@ -129,6 +131,8 @@ public class BodyBeautyDataFactory extends AbstractBodyBeautyDataFactory {
             put(BodyBeautyParam.LEG_SLIM_INTENSITY, ()->getCurrentBodyBeautyModel().getLegSlimIntensity());
             put(BodyBeautyParam.BREAST_INTENSITY, ()->getCurrentBodyBeautyModel().getBreastIntensity());
             put(BodyBeautyParam.SWAN_INTENSITY, ()->getCurrentBodyBeautyModel().getSwanIntensity());
+            put(BodyBeautyParam.SLIM_ARM_INTENSITY, ()->getCurrentBodyBeautyModel().getSlimArmIntensity());
+            put(BodyBeautyParam.RIGHT_ANGLE_SHOULDER_INTENSITY, ()->getCurrentBodyBeautyModel().getRightAngleIntensity());
 
         }
     };

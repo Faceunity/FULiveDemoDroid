@@ -32,14 +32,12 @@ public class HairBeautyDataFactory extends AbstractHairBeautyDataFactory {
     /*当前选中美发下标*/
     private int currentHairIndex;
 
-
     public HairBeautyDataFactory(int index) {
         currentHairIndex = index;
         normalHair = new HairBeautyNormal(new FUBundleData(DemoConfig.BUNDLE_HAIR_NORMAL));
         gradientHair = new HairBeautyGradient(new FUBundleData(DemoConfig.BUNDLE_HAIR_GRADIENT));
         hairBeautyBeans = HairBeautySource.buildHairBeautyBeans();
     }
-
 
     /**
      * 获取美发队列
@@ -70,7 +68,6 @@ public class HairBeautyDataFactory extends AbstractHairBeautyDataFactory {
     public void setCurrentHairIndex(int currentHairIndex) {
         this.currentHairIndex = currentHairIndex;
     }
-
 
     /**
      * 当前美发强度变更
@@ -107,7 +104,6 @@ public class HairBeautyDataFactory extends AbstractHairBeautyDataFactory {
             }
         }
     }
-
 
     /**
      * FURenderKit加载当前特效

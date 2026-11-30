@@ -1,6 +1,7 @@
 package com.faceunity.app.data;
 
 import static com.faceunity.app.data.source.MakeupSource.FACE_MAKEUP_TYPE_BLUSHER;
+import static com.faceunity.app.data.source.MakeupSource.FACE_MAKEUP_TYPE_DOUBLE_EYELID;
 import static com.faceunity.app.data.source.MakeupSource.FACE_MAKEUP_TYPE_EYE_BROW;
 import static com.faceunity.app.data.source.MakeupSource.FACE_MAKEUP_TYPE_EYE_LASH;
 import static com.faceunity.app.data.source.MakeupSource.FACE_MAKEUP_TYPE_EYE_LINER;
@@ -125,7 +126,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             mFURenderKit.getFaceBeauty().setFilterName(currentFilterName);
             mFURenderKit.getFaceBeauty().setFilterIntensity(currentFilterIntensity);
         }
-        mFURenderKit.addMakeupLoadListener(() -> {});//为了让所有的数据同一帧完成
+        mFURenderKit.addMakeupLoadListener(() -> {
+        });//为了让所有的数据同一帧完成
         boolean makeupItemNew = false;
         if (makeupCombinationBean != null && makeupCombinationBean.getBundlePath() != null)
             makeupItemNew = makeupCombinationBean.getBundlePath().equals(bean.getBundlePath());
@@ -149,7 +151,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             mFURenderKit.getFaceBeauty().setFilterIntensity(currentFilterIntensity);
         }
 
-        if (!currentMakeup.getControlBundle().getPath().equals(DemoConfig.BUNDLE_FACE_MAKEUP)) currentMakeup.setFilterIntensity(currentFilterIntensity);
+        if (!currentMakeup.getControlBundle().getPath().equals(DemoConfig.BUNDLE_FACE_MAKEUP))
+            currentMakeup.setFilterIntensity(currentFilterIntensity);
     }
 
 
@@ -209,6 +212,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             currentMakeup.setPupilIntensity(intensity);
         } else if (key.equals(FACE_MAKEUP_TYPE_WOCAN)) {
             currentMakeup.setWocanIntensity(intensity);
+        } else if (key.equals(FACE_MAKEUP_TYPE_DOUBLE_EYELID)) {
+            currentMakeup.setDoubleEyelidIntensity(intensity);
         }
         mCustomIntensityMap.put(key + "_" + current, intensity);
     }
@@ -417,6 +422,22 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
                 }
                 updateCustomColor(key, colorIndex);
             }
+        } else if (key.equals(FACE_MAKEUP_TYPE_DOUBLE_EYELID)) {
+            if (index == 0) {
+                currentMakeup.setDoubleEyelidIntensity(0.0);
+            } else {
+                currentMakeup.setDoubleEyelidBundle(new FUBundleData(itemDir + "mu_style_double_eyelid_0" + index + ".bundle"));
+                double intensity = 1.0;
+                if (mCustomIntensityMap.containsKey(FACE_MAKEUP_TYPE_DOUBLE_EYELID + "_" + index)) {
+                    intensity = mCustomIntensityMap.get(FACE_MAKEUP_TYPE_DOUBLE_EYELID + "_" + index);
+                }
+                currentMakeup.setDoubleEyelidIntensity((intensity));
+                int colorIndex = 3;
+                if (mCustomColorIndexMap.containsKey(FACE_MAKEUP_TYPE_DOUBLE_EYELID + "_" + index)) {
+                    colorIndex = mCustomColorIndexMap.get(FACE_MAKEUP_TYPE_DOUBLE_EYELID + "_" + index);
+                }
+                updateCustomColor(key, colorIndex);
+            }
         } else if (key.equals(FACE_MAKEUP_TYPE_EYE_PUPIL)) {
             if (index == 0) {
                 currentMakeup.setPupilIntensity(0.0);
@@ -504,6 +525,11 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
 //            double[] color = mMakeUpColorMap.get("color_mu_style_wocan_0" + current).get(index);
 //            currentMakeup.setWocanColor(buildFUColorRGBData(color));
 //        }
+//        else if (key.equals(FACE_MAKEUP_TYPE_DOUBLE_EYELID)) {
+//            mCustomColorIndexMap.put(FACE_MAKEUP_TYPE_DOUBLE_EYELID + "_" + current, index);
+//            double[] color = mMakeUpColorMap.get("color_mu_style_double_eyelid_0" + current).get(index);
+//            currentMakeup.setWocanColor(buildFUColorRGBData(color));
+//        }
     }
 
 
@@ -527,8 +553,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             mCustomColorIndexMap = MakeupSource.getDailyCombinationSelectItemColor(key);
             Iterator<Map.Entry<String, Double>> iterator = MakeupSource.getDailyCombinationSelectItemValue(key).entrySet().iterator();
             while (iterator.hasNext()) {
-                Map.Entry< String, Double > entry = iterator.next();
-                mCustomIntensityMap.put(entry.getKey(),entry.getValue() * enterMakeupIntensity);
+                Map.Entry<String, Double> entry = iterator.next();
+                mCustomIntensityMap.put(entry.getKey(), entry.getValue() * enterMakeupIntensity);
             }
             /*粉底*/
             currentMakeup.setFoundationIntensity(currentMakeup.getFoundationIntensity() * enterMakeupIntensity);
@@ -552,6 +578,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             currentMakeup.setPupilIntensity(currentMakeup.getPupilIntensity() * enterMakeupIntensity);
             /* 卧蚕*/
             currentMakeup.setWocanIntensity(currentMakeup.getWocanIntensity() * enterMakeupIntensity);
+            /* 双眼皮 */
+            currentMakeup.setDoubleEyelidIntensity(currentMakeup.getDoubleEyelidIntensity() * enterMakeupIntensity);
             /* 再将美妆强度设置为1 */
             currentMakeup.setMakeupIntensity(1.0);
             return;
@@ -652,7 +680,7 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
                 String index = bundlePath.substring(spotIndex - 1, spotIndex);
                 current = Integer.valueOf(index);
             }
-            mCustomIndexMap.put(FACE_MAKEUP_TYPE_EYE_BROW,current);
+            mCustomIndexMap.put(FACE_MAKEUP_TYPE_EYE_BROW, current);
             if (current != 0) {
                 double[] colorArray = currentMakeup.getEyeBrowColor().toScaleColorArray();
                 ArrayList<double[]> list = mMakeUpColorMap.get("color_mu_style_eyebrow_01");
@@ -871,6 +899,28 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
                 mCustomIntensityMap.put(FACE_MAKEUP_TYPE_WOCAN + "_" + current, intensity);
             }
         }
+        /* 双眼皮 */
+        if (currentMakeup.getDoubleEyelidIntensity() != 0.0 && currentMakeup.getDoubleEyelidBundle() != null) {
+            double intensity = currentMakeup.getDoubleEyelidIntensity() * enterMakeupIntensity;
+            currentMakeup.setDoubleEyelidIntensity(intensity);
+            String path = currentMakeup.getDoubleEyelidBundle().getPath();
+            int current = 0;
+            if (path.endsWith("mu_style_double_eyelid_01.bundle")) {
+                current = 1;
+            } else if (path.endsWith("mu_style_double_eyelid_02.bundle")) {
+                current = 2;
+            } else if (path.endsWith("mu_style_double_eyelid_03.bundle")) {
+                current = 3;
+            } else if (path.endsWith("mu_style_double_eyelid_04.bundle")) {
+                current = 4;
+            } else if (path.endsWith("mu_style_double_eyelid_05.bundle")) {
+                current = 5;
+            }
+            mCustomIndexMap.put(FACE_MAKEUP_TYPE_DOUBLE_EYELID, current);
+            if (current != 0) {
+                mCustomIntensityMap.put(FACE_MAKEUP_TYPE_DOUBLE_EYELID + "_" + current, intensity);
+            }
+        }
 
         currentMakeup.setMakeupIntensity(1.0);
     }
@@ -928,7 +978,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
         mFURenderKit.setFaceBeauty(FaceBeautySource.clone(FaceBeautyDataFactory.faceBeauty));
         mFURenderKit.getFaceBeauty().setFilterName(currentFilterName);
         mFURenderKit.getFaceBeauty().setFilterIntensity(currentFilterIntensity);
-        if (!currentMakeup.getControlBundle().getPath().equals(DemoConfig.BUNDLE_FACE_MAKEUP)) currentMakeup.setFilterIntensity(currentFilterIntensity);
+        if (!currentMakeup.getControlBundle().getPath().equals(DemoConfig.BUNDLE_FACE_MAKEUP))
+            currentMakeup.setFilterIntensity(currentFilterIntensity);
         FUAIKit.getInstance().setMaxFaces(4);
         mFURenderKit.setMakeup(currentMakeup);
 
@@ -939,7 +990,7 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             currentMakeup.setEyeShadowTexBlend3(1);
 
         if (DemoConfig.IS_OPEN_LAND_MARK) {
-            ExpressionRecognition expressionRecognition =  new ExpressionRecognition(new FUBundleData(DemoConfig.BUNDLE_LANDMARKS));
+            ExpressionRecognition expressionRecognition = new ExpressionRecognition(new FUBundleData(DemoConfig.BUNDLE_LANDMARKS));
             expressionRecognition.setLandmarksType(FUAITypeEnum.FUAITYPE_FACELANDMARKS239);
             mFURenderKit.getPropContainer().addProp(expressionRecognition);
         }
@@ -959,9 +1010,9 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             HashMap<String, Double> customIntensityMap = new HashMap();
             Iterator<Map.Entry<String, Double>> iterator = MakeupSource.getDailyCombinationSelectItemValue(key).entrySet().iterator();
             while (iterator.hasNext()) {
-                Map.Entry< String, Double > entry = iterator.next();
+                Map.Entry<String, Double> entry = iterator.next();
                 if (entry != null && entry.getKey() != null && entry.getValue() != null)
-                    customIntensityMap.put(entry.getKey(),entry.getValue() * enterMakeupIntensity);
+                    customIntensityMap.put(entry.getKey(), entry.getValue() * enterMakeupIntensity);
             }
 
             //将修改的情况和原始进行比对
@@ -969,7 +1020,7 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             // 1.比对选中项
             Iterator<Map.Entry<String, Integer>> customIndexMapIterator = mCustomIndexMap.entrySet().iterator();
             while (customIndexMapIterator.hasNext()) {
-                Map.Entry< String, Integer > entry = customIndexMapIterator.next();
+                Map.Entry<String, Integer> entry = customIndexMapIterator.next();
                 if (entry != null && entry.getKey() != null && entry.getValue() != null) {
                     if (customIndexMap.get(entry.getKey()) != entry.getValue()) {
                         return true;
@@ -991,7 +1042,7 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             // 3.比对所有项的颜色选择
             Iterator<Map.Entry<String, Integer>> customColorIndexMapIterator = mCustomColorIndexMap.entrySet().iterator();
             while (customColorIndexMapIterator.hasNext()) {
-                Map.Entry< String, Integer > entry = customColorIndexMapIterator.next();
+                Map.Entry<String, Integer> entry = customColorIndexMapIterator.next();
                 if (entry != null && entry.getKey() != null && entry.getValue() != null) {
                     if (customColorIndexMap.get(entry.getKey()) != entry.getValue()) {
                         return true;
@@ -1004,13 +1055,14 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
 
     /**
      * 检查所有子妆是否选中
+     *
      * @return
      */
     private boolean checkAllItemIntensity() {
         // 1.比对选中项
         Iterator<Map.Entry<String, Integer>> customIndexMapIterator = mCustomIndexMap.entrySet().iterator();
         while (customIndexMapIterator.hasNext()) {
-            Map.Entry< String, Integer > entry = customIndexMapIterator.next();
+            Map.Entry<String, Integer> entry = customIndexMapIterator.next();
             if (0 != entry.getValue()) {
                 return true;
             }
@@ -1045,6 +1097,8 @@ public class MakeupDataFactory extends AbstractMakeupDataFactory {
             intensity = currentMakeup.getPupilIntensity();
         } else if (key.equals(FACE_MAKEUP_TYPE_WOCAN)) {
             intensity = currentMakeup.getWocanIntensity();
+        } else if (key.equals(FACE_MAKEUP_TYPE_DOUBLE_EYELID)) {
+            intensity = currentMakeup.getDoubleEyelidIntensity();
         }
         if (intensity != 0) {
             return true;

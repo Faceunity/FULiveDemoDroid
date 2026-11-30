@@ -1,10 +1,11 @@
 package com.faceunity.app.utils.device;
 
-import android.os.Build;
 import android.text.TextUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * DESC： 联发科芯片
@@ -80,7 +81,7 @@ public class MTKScoreProvider implements DeviceScoreProvider {
             glRenderer = glRenderer.split(" ")[0];
             String GPUVersionStr = glRenderer.substring(glRenderer.indexOf("-") + 1);
             String strStart = GPUVersionStr.substring(0, 1);
-            Integer version = Integer.valueOf(GPUVersionStr.substring(1));
+            Integer version = getGpuVersion(GPUVersionStr.substring(1));
             if (strStart.equals("T")) {
                 return 65;
             }
@@ -114,17 +115,26 @@ public class MTKScoreProvider implements DeviceScoreProvider {
         return 65;
     }
 
-    private boolean isARMv7() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            for (String abi : Build.SUPPORTED_ABIS) {
-                if (abi.equals("armeabi-v7a")) {
-                    return true;
-                }
-            }
-        } else {
-            // For devices running below API Level 21
-            return Build.CPU_ABI.equals("armeabi-v7a") || Build.CPU_ABI2.equals("armeabi-v7a");
+    private int getGpuVersion(String GPUVersionStr) {
+        int GPUVersion;
+        try {
+            GPUVersion = Integer.parseInt(GPUVersionStr);
+        } catch (NumberFormatException e) {
+            e.printStackTrace();
+            //可能是后面还包含了非数字的东西，那么截取三位
+            String GPUVersionStrNew = extractLeadingDigits(GPUVersionStr);
+            GPUVersion = Integer.parseInt(GPUVersionStrNew);
         }
-        return false;
+        return GPUVersion;
+    }
+
+    private String extractLeadingDigits(String input) {
+        Pattern pattern = Pattern.compile("^\\d{1,3}");
+        Matcher matcher = pattern.matcher(input);
+        if (matcher.find()) {
+            return matcher.group();
+        } else {
+            return "0"; // 如果没有找到数字，返回0
+        }
     }
 }

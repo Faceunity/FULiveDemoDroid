@@ -258,7 +258,7 @@ public class FaceBeautyDataFactory extends AbstractFaceBeautyDataFactory {
 
     @Override
     public String getCurrentOneHotFaceShape() {
-        return CurrentFaceShapeUIValue.currentFaceShape == null ? FaceBeautyParam.CHEEK_V_INTENSITY : CurrentFaceShapeUIValue.currentFaceShape;
+        return CurrentFaceShapeUIValue.currentFaceShape == null ? FaceBeautyParam.CHEEK_THINNING_INTENSITY : CurrentFaceShapeUIValue.currentFaceShape;
     }
 
     @Override
@@ -339,9 +339,13 @@ public class FaceBeautyDataFactory extends AbstractFaceBeautyDataFactory {
         /*美型*/
         put(FaceBeautyParam.FACE_SHAPE_INTENSITY, defaultFaceBeauty::setFaceShapeIntensity);
         put(FaceBeautyParam.CHEEK_THINNING_INTENSITY, defaultFaceBeauty::setCheekThinningIntensity);
+        put(FaceBeautyParam.CHEEK_LIP_POUT, defaultFaceBeauty::setLipPoutIntensity);
         put(FaceBeautyParam.CHEEK_V_INTENSITY, defaultFaceBeauty::setCheekVIntensity);
+        put(FaceBeautyParam.CHEEK_V_EYE_TAIL_INTENSITY, defaultFaceBeauty::setCheekVEyeTailIntensity);
+        put(FaceBeautyParam.CHEEK_V_CHIN_INTENSITY, defaultFaceBeauty::setCheekVChinIntensity);
         put(FaceBeautyParam.CHEEK_LONG_INTENSITY, defaultFaceBeauty::setCheekLongIntensity);
         put(FaceBeautyParam.CHEEK_CIRCLE_INTENSITY, defaultFaceBeauty::setCheekCircleIntensity);
+        put(FaceBeautyParam.CHEEK_FACE_OVAL_INTENSITY, defaultFaceBeauty::setCheekOvalIntensity);
         put(FaceBeautyParam.CHEEK_NARROW_INTENSITY, defaultFaceBeauty::setCheekNarrowIntensity);
         put(FaceBeautyParam.CHEEK_SHORT_INTENSITY, defaultFaceBeauty::setCheekShortIntensity);
         put(FaceBeautyParam.CHEEK_SMALL_INTENSITY, defaultFaceBeauty::setCheekSmallIntensity);
@@ -359,6 +363,8 @@ public class FaceBeautyDataFactory extends AbstractFaceBeautyDataFactory {
         put(FaceBeautyParam.INTENSITY_LIP_THICK, defaultFaceBeauty::setLipThickIntensity);
         put(FaceBeautyParam.CHIN_INTENSITY, defaultFaceBeauty::setChinIntensity);
         put(FaceBeautyParam.EYE_PUPIL_INTENSITY, defaultFaceBeauty::setEyePupilIntensity);
+        put(FaceBeautyParam.CHEEK_NOSE_INTENSITY, defaultFaceBeauty::setNoseTipsIntensity);
+        put(FaceBeautyParam.CHEEK_NOSE_BRIDGE_INTENSITY, defaultFaceBeauty::setNoseBridgeIntensity);
         put(FaceBeautyParam.EYE_OUTTER_INTENSITY, defaultFaceBeauty::setEyeOutterIntensity);
         put(FaceBeautyParam.MOUTH_WIDTH_INTENSITY, defaultFaceBeauty::setMouthWidthIntensity);
         put(FaceBeautyParam.NOSE_ALAR_INTENSITY, defaultFaceBeauty::setNoseAlarIntensity);
@@ -392,9 +398,13 @@ public class FaceBeautyDataFactory extends AbstractFaceBeautyDataFactory {
             /*美型*/
             put(FaceBeautyParam.FACE_SHAPE_INTENSITY, defaultFaceBeauty::getFaceShapeIntensity);
             put(FaceBeautyParam.CHEEK_THINNING_INTENSITY, defaultFaceBeauty::getCheekThinningIntensity);
+            put(FaceBeautyParam.CHEEK_LIP_POUT, defaultFaceBeauty::getLipPoutIntensity);
             put(FaceBeautyParam.CHEEK_V_INTENSITY, defaultFaceBeauty::getCheekVIntensity);
+            put(FaceBeautyParam.CHEEK_V_EYE_TAIL_INTENSITY, defaultFaceBeauty::getCheekVEyeTailIntensity);
+            put(FaceBeautyParam.CHEEK_V_CHIN_INTENSITY, defaultFaceBeauty::getCheekVChinIntensity);
             put(FaceBeautyParam.CHEEK_LONG_INTENSITY, defaultFaceBeauty::getCheekLongIntensity);
             put(FaceBeautyParam.CHEEK_CIRCLE_INTENSITY, defaultFaceBeauty::getCheekCircleIntensity);
+            put(FaceBeautyParam.CHEEK_FACE_OVAL_INTENSITY, defaultFaceBeauty::getCheekOvalIntensity);
             put(FaceBeautyParam.CHEEK_NARROW_INTENSITY, defaultFaceBeauty::getCheekNarrowIntensity);
             put(FaceBeautyParam.CHEEK_SHORT_INTENSITY, defaultFaceBeauty::getCheekShortIntensity);
             put(FaceBeautyParam.CHEEK_SMALL_INTENSITY, defaultFaceBeauty::getCheekSmallIntensity);
@@ -412,6 +422,8 @@ public class FaceBeautyDataFactory extends AbstractFaceBeautyDataFactory {
             put(FaceBeautyParam.INTENSITY_LIP_THICK, defaultFaceBeauty::getLipThickIntensity);
             put(FaceBeautyParam.CHIN_INTENSITY, defaultFaceBeauty::getChinIntensity);
             put(FaceBeautyParam.EYE_PUPIL_INTENSITY, defaultFaceBeauty::getEyePupilIntensity);
+            put(FaceBeautyParam.CHEEK_NOSE_INTENSITY, defaultFaceBeauty::getNoseTipsIntensity);
+            put(FaceBeautyParam.CHEEK_NOSE_BRIDGE_INTENSITY, defaultFaceBeauty::getNoseBridgeIntensity);
             put(FaceBeautyParam.EYE_OUTTER_INTENSITY, defaultFaceBeauty::getEyeOutterIntensity);
             put(FaceBeautyParam.MOUTH_WIDTH_INTENSITY, defaultFaceBeauty::getMouthWidthIntensity);
             put(FaceBeautyParam.NOSE_ALAR_INTENSITY, defaultFaceBeauty::getNoseAlarIntensity);
@@ -461,7 +473,7 @@ public class FaceBeautyDataFactory extends AbstractFaceBeautyDataFactory {
      */
     static class CurrentFaceShapeUIValue {
         /* 当前生效的脸型 */
-        public static String currentFaceShape = FaceBeautyParam.CHEEK_V_INTENSITY;
+        public static String currentFaceShape = FaceBeautyParam.CHEEK_THINNING_INTENSITY;
         /* 当前脸型的UI值 */
         public static HashMap<String, Double> currentFaceShapeValue = new HashMap<>();
     }

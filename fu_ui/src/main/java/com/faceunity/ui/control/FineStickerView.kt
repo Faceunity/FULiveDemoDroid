@@ -314,6 +314,8 @@ class FineStickerView @JvmOverloads constructor(
                 val tagArray = tags[position].tag.split("/")
                 if (Locale.getDefault().language.contains("zh")) {
                     tagArray[0]
+                } else if (Locale.getDefault().language == "ja") {
+                    tagArray[2]
                 } else {
                     tagArray[1]
                 }

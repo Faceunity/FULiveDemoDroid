@@ -22,8 +22,31 @@ abstract class AbstractStyleDataFactory {
      */
     abstract val shapeBeauty: ArrayList<FaceBeautyBean>
 
+    /*美型脸型子项数据*/
+    abstract val shapeBeautySubItem: ArrayList<FaceBeautyBean>
+
     /* 美颜项目数据扩展模型 */
     abstract val modelAttributeRange: HashMap<String, ModelAttributeData>
+
+    /**
+     * 获取one hot的脸型
+     */
+    abstract fun getCurrentOneHotFaceShape(): String
+
+    /**
+     * 设置当前one hot的脸型
+     */
+    abstract fun setCurrentOneHotFaceShape(faceShape: String)
+
+    /**
+     * 设置当前脸型的UI值
+     */
+    abstract fun setCurrentFaceShapeUIValue(hashMap: HashMap<String, Double>)
+
+    /**
+     * 获取当前脸型的UI值
+     */
+    abstract fun getCurrentFaceShapeUIValue(): HashMap<String, Double>
 
     /**
      * 风格列表

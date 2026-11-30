@@ -1,7 +1,6 @@
 package com.faceunity.app.utils.device;
 
 import android.text.TextUtils;
-import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Collections;
