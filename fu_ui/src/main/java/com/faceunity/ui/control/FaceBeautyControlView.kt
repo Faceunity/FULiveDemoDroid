@@ -249,17 +249,27 @@ class FaceBeautyControlView @JvmOverloads constructor(
                                     }
                                 }
                             }
+//                            mShapeIndex = 1
 
                             mBeautyAdapter.setData(mShapeBeautySubItem)
                             if (mShapeBeautySubItem.size >= 1) {
                                 mBinding.beautySeekBar.visibility = View.VISIBLE
                                 val faceBeautyBean = mShapeBeautySubItem[mShapeIndex]
+                                var currentValue = 0.0
                                 if (faceBeautyBean.buttonType == FaceBeautyBean.ButtonType.NORMAL_BUTTON) {
-                                    val value = mDataFactory.getParamIntensity(faceBeautyBean.key)
+                                    run outside@{
+                                        mShapeBeautySubItem.forEachIndexed { index, value ->
+                                            if (mDataFactory.getCurrentOneHotFaceShape() == value.key) {//获取当前作用的脸型
+                                                currentValue =
+                                                    mDataFactory.getParamIntensity(faceBeautyBean.key)
+                                                return@outside
+                                            }
+                                        }
+                                    }
                                     val stand = mModelAttributeRange[faceBeautyBean.key]!!.stand
                                     val maxRange =
                                         mModelAttributeRange[faceBeautyBean.key]!!.maxRange
-                                    seekToSeekBar(value, stand, maxRange)
+                                    seekToSeekBar(currentValue, stand, maxRange)
                                 }
                             }
                             mIsOnBeautyShapeMain = false
@@ -276,19 +286,21 @@ class FaceBeautyControlView @JvmOverloads constructor(
                                 value = mDataFactory.getParamIntensity(data.key)
                             } else {
                                 //子项 one hot + 如果有UI值显示UI值 -> 并将UI缓存值设置到SDK
-                                value = if (mSubItemUIValueCache.contains(data.key)) {
-                                    var value = mSubItemUIValueCache[data.key]!!
-                                    mDataFactory.updateParamIntensity(data.key, value)
-                                    mSubItemUIValueCache.remove(data.key)!!
-                                } else mDataFactory.getParamIntensity(data.key)
+//                                value = if (mSubItemUIValueCache.contains(data.key)) {
+//                                    var value = mSubItemUIValueCache[data.key]!!
+//                                    mDataFactory.updateParamIntensity(data.key, value)
+//                                    mSubItemUIValueCache.remove(data.key)!!
+//                                } else mDataFactory.getParamIntensity(data.key)
+                                value = 0.0
                                 //将上一个点击的有效项设置为空
                                 if (mShapeIndex >= 0) {
                                     var beforeData = mBeautyAdapter.getData(mShapeIndex)
                                     when (beforeData.buttonType) {
                                         FaceBeautyBean.ButtonType.NORMAL_BUTTON -> {
-                                            //算法值要设置为零，但是点击回来的时候需要根据UI值(缓存值)重新设置回算法值
-                                            mSubItemUIValueCache[beforeData.key] =
-                                                mDataFactory.getParamIntensity(beforeData.key)
+                                            //算法值要设置为零，但是点击回来的时候需要根据UI值(缓存值)重新设置回算法值,但是后面又要改成0
+//                                            mSubItemUIValueCache[beforeData.key] =
+//                                                mDataFactory.getParamIntensity(beforeData.key)
+                                            mSubItemUIValueCache[beforeData.key] = 0.0
                                             mDataFactory.updateParamIntensity(beforeData.key, 0.0)
                                         }
                                     }
