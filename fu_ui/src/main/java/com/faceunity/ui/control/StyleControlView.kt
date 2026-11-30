@@ -559,24 +559,34 @@ class StyleControlView @JvmOverloads constructor(
                         FaceBeautyBean.ButtonType.SUB_ITEM_BUTTON -> {
                             //子项按钮
                             //选中的是哪一个子项 -> 在FaceBeauty中有记录
-//                            run outside@{
-//                                mShapeBeautySubItem.forEachIndexed { index, value ->
-//                                    if (mDataFactory.getCurrentOneHotFaceShape() == value.key) {//获取当前作用的脸型
-//                                        mShapeIndex = index
-//                                        return@outside
-//                                    }
-//                                }
-//                            }
-                            mShapeIndex = 1
+                            run outside@{
+                                mShapeBeautySubItem.forEachIndexed { index, value ->
+                                    if (mDataFactory.getCurrentOneHotFaceShape() == value.key) {//获取当前作用的脸型
+                                        mShapeIndex = index
+                                        return@outside
+                                    }
+                                }
+                            }
+//                            mShapeIndex = 1
                             mBeautyAdapter.setData(mShapeBeautySubItem)
                             if (mShapeBeautySubItem.size >= 1) {
                                 mBinding.beautySeekBar.visibility = View.VISIBLE
                                 val faceBeautyBean = mShapeBeautySubItem[mShapeIndex]
+                                var currentValue = 0.0
                                 if (faceBeautyBean.buttonType == FaceBeautyBean.ButtonType.NORMAL_BUTTON) {
-                                    val value = mDataFactory.getParamIntensity(faceBeautyBean.key)
+                                    run outside@{
+                                        mShapeBeautySubItem.forEachIndexed { index, value ->
+                                            if (mDataFactory.getCurrentOneHotFaceShape() == value.key) {//获取当前作用的脸型
+                                                currentValue =
+                                                    mDataFactory.getParamIntensity(faceBeautyBean.key)
+                                                return@outside
+                                            }
+                                        }
+                                    }
+//                                    val value = mDataFactory.getParamIntensity(faceBeautyBean.key)
                                     val stand = mDataFactory.modelAttributeRange[faceBeautyBean.key]!!.stand
                                     val maxRange = mDataFactory.modelAttributeRange[faceBeautyBean.key]!!.maxRange
-                                    seekToSeekBar(mBinding.beautySeekBar, value, stand, maxRange)
+                                    seekToSeekBar(mBinding.beautySeekBar, currentValue, stand, maxRange)
                                 }
                             }
                             mIsOnBeautyShapeMain = false
@@ -597,8 +607,9 @@ class StyleControlView @JvmOverloads constructor(
                                     var beforeData = mBeautyAdapter.getData(mShapeIndex)
                                     when (beforeData.buttonType) {
                                         FaceBeautyBean.ButtonType.NORMAL_BUTTON -> {
-                                            mSubItemUIValueCache[beforeData.key] =
-                                                mDataFactory.getParamIntensity(beforeData.key)
+//                                            mSubItemUIValueCache[beforeData.key] =
+//                                                mDataFactory.getParamIntensity(beforeData.key)
+                                            mSubItemUIValueCache[beforeData.key] = 0.0
                                             mDataFactory.updateParamIntensity(beforeData.key, 0.0)
                                         }
                                     }
